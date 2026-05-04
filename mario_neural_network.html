@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800&display=swap');
+:root{--red:#e52521;--blue:#2463d1;--yellow:#fbd000;--green:#43b047;--orange:#f97c1e;--bg:#0d0d1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:#eee;min-height:100vh;padding:12px;}
+.container{max-width:860px;margin:0 auto;}
+.header{text-align:center;padding:20px 12px 14px;border-bottom:4px solid var(--yellow);margin-bottom:20px;}
+.header h1{font-family:'Press Start 2P',monospace;font-size:clamp(11px,2.5vw,17px);color:var(--yellow);text-shadow:3px 3px 0 var(--red);line-height:1.9;margin-bottom:8px;}
+.header p{font-size:14px;color:#aac;max-width:580px;margin:0 auto;}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+.tab{font-family:'Press Start 2P',monospace;font-size:8px;padding:8px 11px;background:#1e1e3a;border:2px solid #333;color:#888;cursor:pointer;transition:all .15s;border-radius:4px;}
+.tab:hover{border-color:var(--yellow);color:var(--yellow);}
+.tab.active{background:var(--yellow);color:#1a1a2e;border-color:var(--yellow);}
+.scene{display:none;}.scene.active{display:block;}
+.box{background:linear-gradient(135deg,#1e1e3a,#16213e);border:3px solid var(--blue);border-radius:8px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;}
+.box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green));}
+.btitle{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--yellow);margin-bottom:10px;}
+.body{font-size:14px;line-height:1.85;color:#ccd;}
+.body strong{color:var(--yellow);}.body em{color:#7ef;font-style:normal;}
+/* Neuron demo */
+.neuron-demo{display:flex;align-items:center;gap:10px;background:#111128;border:2px solid #333;border-radius:8px;padding:18px;margin:14px 0;flex-wrap:wrap;}
+.signals{display:flex;flex-direction:column;gap:8px;}
+.sig-row{display:flex;align-items:center;gap:8px;}
+.pill{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:700;border:2px solid;cursor:pointer;transition:all .2s;user-select:none;white-space:nowrap;}
+.pill:hover{transform:scale(1.05);}
+.pill.on{background:var(--green);border-color:#2a7a00;color:#fff;}
+.pill.off{background:#222;border-color:#444;color:#666;}
+.wbadge{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--orange);background:#1a1000;border:1px solid var(--orange);border-radius:4px;padding:3px 5px;}
+.aline{width:36px;height:2px;background:#334;transition:background .3s;}
+.aline.on{background:linear-gradient(90deg,var(--yellow),var(--orange));}
+.bigneuron{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#445,#1a1a3a);border:4px solid #445;display:flex;align-items:center;justify-content:center;font-size:30px;transition:all .4s;flex-shrink:0;}
+.bigneuron.fired{background:radial-gradient(circle at 35% 35%,#ffd700,#e8a000);border-color:var(--yellow);box-shadow:0 0 28px var(--yellow);animation:pop .4s;}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+.out-area{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.olabel{font-family:'Press Start 2P',monospace;font-size:7px;padding:4px 8px;border-radius:4px;border:2px solid;transition:all .3s;}
+.olabel.pass{background:var(--green);border-color:#2a7a00;color:#fff;}
+.olabel.fail{background:#333;border-color:#555;color:#666;}
+.scorebox{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow);text-align:center;padding:7px;background:#111;border-radius:4px;min-width:95px;}
+.hint{margin:6px 0;font-size:12px;color:#889;text-align:center;}
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:9px;}
+.step{display:flex;gap:12px;align-items:flex-start;background:#111128;border:2px solid #2a2a4a;border-radius:8px;padding:12px;}
+.snum{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--yellow);background:#1a1500;border:2px solid var(--yellow);border-radius:6px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sbody h4{font-size:14px;font-weight:800;color:#eef;margin-bottom:3px;}
+.sbody p{font-size:13px;color:#99a;line-height:1.6;}
+.sbody strong{color:var(--yellow);}
+/* Network SVG */
+.netbox{background:#0a0a1a;border:3px solid var(--blue);border-radius:8px;padding:14px;}
+.netsvg{width:100%;display:block;}
+.ncta{text-align:center;margin:10px 0 3px;}
+.btn{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--red);color:#fff;border:3px solid #8a0000;border-bottom-width:5px;padding:9px 18px;cursor:pointer;transition:all .1s;border-radius:4px;}
+.btn:active{border-bottom-width:3px;transform:translateY(2px);}
+.btn:hover{background:#ff3a36;}
+.btn.g{background:var(--green);border-color:#1a5000;}
+.btn.b{background:var(--blue);border-color:#0a2a8a;}
+#netStat{text-align:center;font-family:'Press Start 2P',monospace;font-size:7px;color:#667;margin-top:7px;min-height:18px;}
+/* Training */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:580px){.tgrid{grid-template-columns:1fr;}}
+.tcard{background:#111128;border:2px solid #2a2a4a;border-radius:8px;padding:14px;}
+.tcard h3{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--yellow);margin-bottom:10px;}
+.arow{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:6px;margin-bottom:5px;font-size:12px;transition:all .3s;border:1px solid transparent;}
+.arow.wrong{background:#2a0808;border-color:#5a1010;}
+.arow.right{background:#082a10;border-color:#1a5a20;}
+.arow.learn{background:#1a1508;border-color:var(--yellow);animation:blink 1s infinite;}
+@keyframes blink{50%{border-color:transparent;}}
+.pbar{background:#111;border-radius:6px;overflow:hidden;height:15px;border:2px solid #333;margin:7px 0;}
+.pfill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width 1s;}
+.alabel{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--green);text-align:right;}
+/* Quiz */
+.qq{font-size:15px;font-weight:800;color:#ddf;line-height:1.65;margin-bottom:14px;}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+@media(max-width:480px){.qopts{grid-template-columns:1fr;}}
+.qopt{padding:12px;background:#1a1a3a;border:2px solid #333;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s;}
+.qopt:hover{border-color:var(--yellow);background:#2a2a4a;}
+.qopt.c{background:#083a10;border-color:var(--green);color:#7ef87e;}
+.qopt.w{background:#3a0808;border-color:var(--red);color:#f87e7e;}
+.qfb{margin-top:12px;padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.7;display:none;}
+.qfb.show{display:block;}
+.qfb.good{background:#0a2a10;border:2px solid var(--green);}
+.qfb.bad{background:#2a0a0a;border:2px solid var(--red);}
+.qnav{margin-top:14px;display:flex;gap:9px;align-items:center;}
+.sboard{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--yellow);background:#111;border:2px solid #333;padding:7px 12px;border-radius:6px;margin-left:auto;}
+.layer3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;}
+.lcard{background:#0a0a20;border:2px solid;border-radius:6px;padding:11px;}
+.lcard p{font-size:12px;color:#aab;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+  <h1>🍄 NEURAL NETWORKS<br>MARIO EDITION 🌟</h1>
+  <p>How AI brains work — explained with Mario Bros, power-ups, and Goombas!</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showScene(0)">1·NEURON</div>
+  <div class="tab" onclick="showScene(1)">2·NETWORK</div>
+  <div class="tab" onclick="showScene(2)">3·TRAINING</div>
+  <div class="tab" onclick="showScene(3)">4·QUIZ</div>
+</div>
+
+<!-- S1: NEURON -->
+<div class="scene active" id="s0">
+  <div class="box">
+    <div class="btitle">⭐ WHAT IS A NEURON?</div>
+    <div class="body">
+      Imagine <strong>Mario standing at a question block</strong>. He gets info from things around him: 🍄 a mushroom, 👾 a Goomba, 🌟 a star, 🪙 a coin.<br><br>
+      A <em>neuron</em> is like Mario — it <strong>collects signals</strong>, <strong>weighs their importance</strong>, adds them up, then decides: <em>"Should I fire or not?"</em><br><br>
+      Strong enough total → Mario hits the block! (neuron <strong>FIRES 🔥</strong>)<br>
+      Too weak → Mario just stands there. (neuron stays quiet)
+    </div>
+  </div>
+  <div class="neuron-demo">
+    <div class="signals">
+      <div class="sig-row"><div class="pill on" id="p0" onclick="tog(0)">🍄 Mushroom (+3)</div><div class="wbadge">×1.0</div><div class="aline on" id="l0"></div></div>
+      <div class="sig-row"><div class="pill off" id="p1" onclick="tog(1)">👾 Goomba (+4)</div><div class="wbadge">×1.5</div><div class="aline" id="l1"></div></div>
+      <div class="sig-row"><div class="pill off" id="p2" onclick="tog(2)">🌟 Star (+5)</div><div class="wbadge">×2.0</div><div class="aline" id="l2"></div></div>
+      <div class="sig-row"><div class="pill on" id="p3" onclick="tog(3)">🪙 Coin (+2)</div><div class="wbadge">×0.5</div><div class="aline on" id="l3"></div></div>
+    </div>
+    <div class="bigneuron" id="neuron">🍄</div>
+    <div style="width:34px;height:2px;background:#334;" id="ol"></div>
+    <div class="out-area">
+      <div class="olabel fail" id="outp">😴 No jump</div>
+      <div class="scorebox" id="sc">Score: 0<br><span style="font-size:6px;color:#667">Need: ≥7</span></div>
+    </div>
+  </div>
+  <div class="hint">👆 Click the signals to toggle ON/OFF and watch Mario react!</div>
+  <div class="steps" style="margin-top:14px;">
+    <div class="step"><div class="snum">1</div><div class="sbody"><h4>Inputs = Sensors 👁️</h4><p>Each thing Mario "sees" is an <strong>input</strong>. In real AI this could be pixels of an image, words in a sentence, or temperature readings.</p></div></div>
+    <div class="step"><div class="snum">2</div><div class="sbody"><h4>Weights = Power-Up Strength 💪</h4><p>Some signals matter <strong>more</strong> than others. A Star (×2.0) is way more important than a Coin (×0.5). The AI <strong>learns the best weights</strong> through training!</p></div></div>
+    <div class="step"><div class="snum">3</div><div class="sbody"><h4>Activation = Decision Time! 🎯</h4><p>Add up all weighted signals. If total ≥ 7, the neuron fires! This is the <strong>activation function</strong> — Mario's "should I jump?" decision.</p></div></div>
+  </div>
+</div>
+
+<!-- S2: NETWORK -->
+<div class="scene" id="s1">
+  <div class="box">
+    <div class="btitle">🏰 ONE NEURON → WHOLE CASTLE</div>
+    <div class="body">
+      One neuron is just Mario. But a <em>Neural Network</em> is an <strong>entire World</strong> — layers of characters working together, passing messages forward until you get the final answer.<br><br>
+      Think of it as a <strong>relay race</strong>: 🍄 Inputs → 🏃 Hidden Workers → 👸 Final Answer
+    </div>
+  </div>
+  <div class="netbox">
+    <svg class="netsvg" viewBox="0 0 740 270" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="ng" cx="35%" cy="35%"><stop offset="0%" stop-color="#557"/><stop offset="100%" stop-color="#1a1a3a"/></radialGradient>
+        <radialGradient id="na" cx="35%" cy="35%"><stop offset="0%" stop-color="#ffd700"/><stop offset="100%" stop-color="#b8860b"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- bg rects -->
+      <rect x="18" y="18" width="118" height="234" rx="7" fill="#080818" stroke="#1a3060" stroke-width="1.5"/>
+      <rect x="190" y="8" width="118" height="254" rx="7" fill="#080818" stroke="#1a3060" stroke-width="1.5"/>
+      <rect x="365" y="8" width="118" height="254" rx="7" fill="#080818" stroke="#1a3060" stroke-width="1.5"/>
+      <rect x="540" y="38" width="148" height="194" rx="7" fill="#080818" stroke="#1a3060" stroke-width="1.5"/>
+      <!-- labels -->
+      <text x="77" y="14" text-anchor="middle" fill="#3a5a9a" font-size="7" font-family="'Press Start 2P',monospace">INPUT</text>
+      <text x="249" y="6" text-anchor="middle" fill="#3a5a9a" font-size="7" font-family="'Press Start 2P',monospace">HIDDEN 1</text>
+      <text x="424" y="6" text-anchor="middle" fill="#3a5a9a" font-size="7" font-family="'Press Start 2P',monospace">HIDDEN 2</text>
+      <text x="614" y="34" text-anchor="middle" fill="#3a5a9a" font-size="7" font-family="'Press Start 2P',monospace">OUTPUT</text>
+      <!-- connections input→h1 -->
+      <g id="ch1" stroke="#1e2240" stroke-width="1" fill="none">
+        <line id="c00" x1="107" y1="65" x2="190" y2="55"/><line id="c01" x1="107" y1="65" x2="190" y2="105"/>
+        <line id="c02" x1="107" y1="65" x2="190" y2="155"/><line id="c03" x1="107" y1="65" x2="190" y2="205"/>
+        <line id="c10" x1="107" y1="135" x2="190" y2="55"/><line id="c11" x1="107" y1="135" x2="190" y2="105"/>
+        <line id="c12" x1="107" y1="135" x2="190" y2="155"/><line id="c13" x1="107" y1="135" x2="190" y2="205"/>
+        <line id="c20" x1="107" y1="205" x2="190" y2="55"/><line id="c21" x1="107" y1="205" x2="190" y2="105"/>
+        <line id="c22" x1="107" y1="205" x2="190" y2="155"/><line id="c23" x1="107" y1="205" x2="190" y2="205"/>
+      </g>
+      <!-- h1→h2 -->
+      <g id="ch2" stroke="#1e2240" stroke-width="1" fill="none">
+        <line id="d00" x1="308" y1="55" x2="365" y2="55"/><line id="d01" x1="308" y1="55" x2="365" y2="115"/>
+        <line id="d02" x1="308" y1="55" x2="365" y2="175"/><line id="d03" x1="308" y1="55" x2="365" y2="235"/>
+        <line id="d10" x1="308" y1="105" x2="365" y2="55"/><line id="d11" x1="308" y1="105" x2="365" y2="115"/>
+        <line id="d12" x1="308" y1="105" x2="365" y2="175"/><line id="d13" x1="308" y1="105" x2="365" y2="235"/>
+        <line id="d20" x1="308" y1="155" x2="365" y2="55"/><line id="d21" x1="308" y1="155" x2="365" y2="115"/>
+        <line id="d22" x1="308" y1="155" x2="365" y2="175"/><line id="d23" x1="308" y1="155" x2="365" y2="235"/>
+        <line id="d30" x1="308" y1="205" x2="365" y2="55"/><line id="d31" x1="308" y1="205" x2="365" y2="115"/>
+        <line id="d32" x1="308" y1="205" x2="365" y2="175"/><line id="d33" x1="308" y1="205" x2="365" y2="235"/>
+      </g>
+      <!-- h2→out -->
+      <g id="co" stroke="#1e2240" stroke-width="1" fill="none">
+        <line id="e00" x1="483" y1="55" x2="540" y2="85"/><line id="e01" x1="483" y1="55" x2="540" y2="135"/><line id="e02" x1="483" y1="55" x2="540" y2="185"/>
+        <line id="e10" x1="483" y1="115" x2="540" y2="85"/><line id="e11" x1="483" y1="115" x2="540" y2="135"/><line id="e12" x1="483" y1="115" x2="540" y2="185"/>
+        <line id="e20" x1="483" y1="175" x2="540" y2="85"/><line id="e21" x1="483" y1="175" x2="540" y2="135"/><line id="e22" x1="483" y1="175" x2="540" y2="185"/>
+        <line id="e30" x1="483" y1="235" x2="540" y2="85"/><line id="e31" x1="483" y1="235" x2="540" y2="135"/><line id="e32" x1="483" y1="235" x2="540" y2="185"/>
+      </g>
+      <!-- input nodes -->
+      <circle id="i0" cx="77" cy="65" r="22" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="77" y="71" text-anchor="middle" font-size="17">🍄</text>
+      <text x="77" y="98" text-anchor="middle" fill="#556" font-size="6" font-family="'Press Start 2P',monospace">MUSH</text>
+      <circle id="i1" cx="77" cy="135" r="22" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="77" y="141" text-anchor="middle" font-size="17">👾</text>
+      <text x="77" y="168" text-anchor="middle" fill="#556" font-size="6" font-family="'Press Start 2P',monospace">ENEMY</text>
+      <circle id="i2" cx="77" cy="205" r="22" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="77" y="211" text-anchor="middle" font-size="17">🌟</text>
+      <text x="77" y="238" text-anchor="middle" fill="#556" font-size="6" font-family="'Press Start 2P',monospace">STAR</text>
+      <!-- h1 nodes -->
+      <circle id="h10" cx="249" cy="55" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="249" y="61" text-anchor="middle" font-size="15">🏃</text>
+      <circle id="h11" cx="249" cy="105" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="249" y="111" text-anchor="middle" font-size="15">🏃</text>
+      <circle id="h12" cx="249" cy="155" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="249" y="161" text-anchor="middle" font-size="15">🏃</text>
+      <circle id="h13" cx="249" cy="205" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="249" y="211" text-anchor="middle" font-size="15">🏃</text>
+      <!-- h2 nodes -->
+      <circle id="h20" cx="424" cy="55" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="424" y="61" text-anchor="middle" font-size="15">🧑</text>
+      <circle id="h21" cx="424" cy="115" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="424" y="121" text-anchor="middle" font-size="15">🧑</text>
+      <circle id="h22" cx="424" cy="175" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="424" y="181" text-anchor="middle" font-size="15">🧑</text>
+      <circle id="h23" cx="424" cy="235" r="20" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="424" y="241" text-anchor="middle" font-size="15">🧑</text>
+      <!-- output nodes -->
+      <circle id="o0" cx="614" cy="85" r="24" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="614" y="92" text-anchor="middle" font-size="19">🦘</text>
+      <text x="614" y="121" text-anchor="middle" fill="#556" font-size="6" font-family="'Press Start 2P',monospace">JUMP</text>
+      <circle id="o1" cx="614" cy="155" r="24" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="614" y="162" text-anchor="middle" font-size="19">🏃</text>
+      <text x="614" y="191" text-anchor="middle" fill="#556" font-size="6" font-family="'Press Start 2P',monospace">RUN</text>
+      <circle id="o2" cx="614" cy="215" r="24" fill="url(#ng)" stroke="#334" stroke-width="2"/>
+      <text x="614" y="222" text-anchor="middle" font-size="19">🛑</text>
+      <text x="614" y="251" text-anchor="middle" fill="#556" font-size="6" font-family="'Press Start 2P',monospace">STOP</text>
+    </svg>
+    <div class="ncta"><button class="btn" onclick="animNet()">▶ SEND SIGNAL!</button></div>
+    <div id="netStat"></div>
+  </div>
+  <div class="box" style="margin-top:14px;">
+    <div class="btitle">🗺️ LAYERS EXPLAINED</div>
+    <div class="layer3">
+      <div class="lcard" style="border-color:var(--red);"><div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--red);margin-bottom:6px;">🍄 INPUT LAYER</div><p>Raw info coming in — what Mario SEES. In real AI: pixels, words, numbers.</p></div>
+      <div class="lcard" style="border-color:var(--blue);"><div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--blue);margin-bottom:6px;">🏃 HIDDEN LAYERS</div><p>Secret helpers in the middle! They detect patterns like "is this dangerous?" You can't see them directly!</p></div>
+      <div class="lcard" style="border-color:var(--green);"><div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--green);margin-bottom:6px;">👸 OUTPUT LAYER</div><p>The final answer! Jump? Run? Stop? In real AI: "cat or dog?" or "what's the next word?"</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3: TRAINING -->
+<div class="scene" id="s2">
+  <div class="box">
+    <div class="btitle">🎮 TRAINING = PLAYING OVER AND OVER</div>
+    <div class="body">
+      When you first play Mario, you <strong>die a lot</strong>. But each time you die, you learn: "Don't touch Goombas. Don't fall in pits."<br><br>
+      AI training is <strong>the exact same thing!</strong> The AI guesses → checks if it was right → <em>adjusts the weights</em> → tries again. Thousands of times!<br><br>
+      This backward correction is called <strong>Backpropagation</strong> — like replaying your death in slow-mo to see what went wrong!
+    </div>
+  </div>
+  <div class="tgrid">
+    <div class="tcard">
+      <h3>🎯 MARIO'S ATTEMPTS</h3>
+      <div id="atts">
+        <div class="arow" id="at0">Attempt 1: Ran into Goomba</div>
+        <div class="arow" id="at1">Attempt 2: Fell in pit</div>
+        <div class="arow" id="at2">Attempt 3: Missed jump</div>
+        <div class="arow" id="at3">Attempt 4: Made the jump!</div>
+        <div class="arow" id="at4">Attempt 5: Dodged enemy!</div>
+        <div class="arow" id="at5">Attempt 6: Reached the flag! 🎌</div>
+      </div>
+      <div style="margin-top:11px;"><button class="btn g" onclick="runTrain()" id="tbtn">▶ RUN TRAINING</button></div>
+    </div>
+    <div class="tcard">
+      <h3>📊 AI ACCURACY</h3>
+      <div style="font-size:12px;color:#889;margin-bottom:4px;">Epoch: <span id="ep" style="color:var(--yellow)">0</span> / 10</div>
+      <div class="pbar"><div class="pfill" id="pf" style="width:0%"></div></div>
+      <div class="alabel" id="al">0% accuracy</div>
+      <div style="margin-top:12px;font-size:12px;color:#aab;line-height:1.85;">
+        <div>🔵 <strong style="color:var(--blue)">Epoch</strong> = one full pass through all training data</div>
+        <div>🟡 <strong style="color:var(--yellow)">Loss</strong> = how wrong the AI was (lives lost)</div>
+        <div>🟢 <strong style="color:var(--green)">Accuracy</strong> = % of correct answers</div>
+      </div>
+      <div id="tmsg" style="margin-top:10px;font-family:'Press Start 2P',monospace;font-size:7px;color:#667;line-height:1.9;min-height:36px;"></div>
+    </div>
+  </div>
+  <div class="box" style="margin-top:14px;">
+    <div class="btitle">🔄 BACKPROP EXPLAINED STEP BY STEP</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;"><span style="font-size:20px;">🎮</span><div><strong style="color:var(--yellow)">Mario dies</strong> → AI's guess was wrong → calculate "how wrong"</div></div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;"><span style="font-size:20px;">🔍</span><div><strong style="color:var(--blue)">Find the blame</strong> → trace backwards through the layers to find which weights caused the mistake</div></div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;"><span style="font-size:20px;">🔧</span><div><strong style="color:var(--green)">Fix weights</strong> → nudge them a tiny bit in the right direction (Gradient Descent)</div></div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;"><span style="font-size:20px;">🔁</span><div><strong style="color:var(--orange)">Repeat 1000s of times</strong> → each time the AI gets a little smarter!</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S4: QUIZ -->
+<div class="scene" id="s3">
+  <div class="box" style="margin-bottom:14px;">
+    <div class="btitle">🏆 BOSS LEVEL QUIZ</div>
+    <div class="body">Can you beat Bowser? Answer these questions to prove you understand neural networks!</div>
+  </div>
+  <div id="qArea"></div>
+</div>
+
+</div>
+<script>
+// Scene switcher
+const scenes=document.querySelectorAll('.scene'),tabs=document.querySelectorAll('.tab');
+function showScene(i){scenes.forEach((s,j)=>s.classList.toggle('active',j===i));tabs.forEach((t,j)=>t.classList.toggle('active',j===i));if(i===3)initQ();}
+
+// Scene 1: Neuron
+const sigs=[{v:3,w:1.0,on:true},{v:4,w:1.5,on:false},{v:5,w:2.0,on:false},{v:2,w:0.5,on:true}];
+function tog(i){sigs[i].on=!sigs[i].on;document.getElementById('p'+i).className='pill '+(sigs[i].on?'on':'off');document.getElementById('l'+i).className='aline'+(sigs[i].on?' on':'');upN();}
+function upN(){
+  const t=sigs.reduce((s,x)=>s+(x.on?x.v*x.w:0),0),f=t>=7;
+  const n=document.getElementById('neuron');n.className='bigneuron'+(f?' fired':'');n.textContent=f?'⭐':'🍄';
+  const o=document.getElementById('outp');o.className='olabel '+(f?'pass':'fail');o.textContent=f?'🦘 JUMP!':'😴 No jump';
+  document.getElementById('sc').innerHTML='Score: '+t.toFixed(1)+'<br><span style="font-size:6px;color:#667">Need: ≥7</span>';
+  document.getElementById('ol').style.background=f?'linear-gradient(90deg,#fbd000,#f97c1e)':'#334';
+}
+upN();
+
+// Scene 2: Network animation
+let ar=false;
+function na(id,a){const el=document.getElementById(id);if(!el)return;el.setAttribute('fill',a?'url(#na)':'url(#ng)');el.setAttribute('stroke',a?'#ffd700':'#334');el.setAttribute('stroke-width',a?'3':'2');}
+function nc(id,a){const el=document.getElementById(id);if(!el)return;el.setAttribute('stroke',a?'#fbd000':'#1e2240');el.setAttribute('stroke-width',a?'2':'1');}
+function sl(ms){return new Promise(r=>setTimeout(r,ms));}
+async function animNet(){
+  if(ar)return;ar=true;
+  ['i0','i1','i2','h10','h11','h12','h13','h20','h21','h22','h23','o0','o1','o2'].forEach(id=>na(id,false));
+  document.querySelectorAll('[id^="c"],[id^="d"],[id^="e"]').forEach(el=>{el.setAttribute('stroke','#1e2240');el.setAttribute('stroke-width','1');});
+  const st=document.getElementById('netStat');
+  st.textContent='🍄 Inputs firing...';
+  na('i0',true);await sl(150);na('i1',true);await sl(150);na('i2',true);await sl(250);
+  for(const id of['c00','c01','c02','c03','c10','c11','c12','c13','c20','c21','c22','c23']){nc(id,true);await sl(30);}
+  st.textContent='🏃 Hidden Layer 1 processing...';
+  na('h10',true);await sl(100);na('h11',true);await sl(100);na('h12',true);await sl(100);na('h13',true);await sl(150);
+  for(const id of['d00','d01','d02','d03','d10','d11','d12','d13','d20','d21','d22','d23','d30','d31','d32','d33']){nc(id,true);await sl(22);}
+  st.textContent='🧑 Hidden Layer 2 going deeper...';
+  na('h20',true);await sl(100);na('h21',true);await sl(100);na('h22',true);await sl(100);na('h23',true);await sl(150);
+  for(const id of['e00','e01','e02','e10','e11','e12','e20','e21','e22','e30','e31','e32']){nc(id,true);await sl(35);}
+  st.textContent='👸 OUTPUT decided: JUMP! 🦘';
+  na('o0',true);await sl(400);
+  await sl(1800);st.textContent='🔄 Click again to replay!';ar=false;
+}
+
+// Scene 3: Training
+let tr=false;
+const eps=[{a:12,m:'😵 Total chaos... AI has no idea!'},{a:28,m:'🤔 Starting to notice patterns...'},{a:45,m:'💡 Weights adjusting! Getting smarter!'},{a:58,m:'📈 Halfway! Backprop is working!'},{a:67,m:'🔥 On a roll! Hidden layers learning!'},{a:75,m:'⭐ Good progress! Error shrinking!'},{a:82,m:'🌟 Almost there! Fine-tuning...'},{a:88,m:'🏆 So close! Last adjustments...'},{a:93,m:'👑 Mario is now an expert jumper!'},{a:97,m:'🎉 97% accuracy! Training complete!'}];
+async function runTrain(){
+  if(tr)return;tr=true;
+  document.getElementById('tbtn').textContent='⏳ TRAINING...';
+  for(let i=0;i<6;i++){const el=document.getElementById('at'+i);el.className='arow';}
+  document.getElementById('pf').style.width='0%';document.getElementById('al').textContent='0% accuracy';
+  document.getElementById('ep').textContent='0';document.getElementById('tmsg').textContent='';
+  for(let i=0;i<10;i++){
+    document.getElementById('ep').textContent=i+1;
+    document.getElementById('pf').style.width=eps[i].a+'%';
+    document.getElementById('al').textContent=eps[i].a+'% accuracy';
+    document.getElementById('tmsg').textContent=eps[i].m;
+    if(i<6){const el=document.getElementById('at'+i);el.className='arow learn';await sl(280);el.className='arow '+(i<3?'wrong':'right');}
+    await sl(680);
+  }
+  document.getElementById('tbtn').textContent='▶ RUN AGAIN';tr=false;
+}
+
+// Scene 4: Quiz
+const qs=[
+  {q:"🍄 Mario \"sees\" mushrooms, enemies, and stars. In a neural network, what are these called?",opts:["A) Outputs","B) Inputs","C) Weights","D) Layers"],c:1,fb:"✅ Correct! Raw info going INTO the network is called the INPUT LAYER — just like Mario's senses!"},
+  {q:"⭐ A star weight is ×2.0 but a coin is ×0.5. What do weights control?",opts:["A) Mario's speed","B) How many lives Mario has","C) How important each signal is","D) Which layer fires first"],c:2,fb:"✅ Exactly! Weights control the IMPORTANCE of each signal. The AI learns the best weights through training!"},
+  {q:"🎮 Mario dies 100 times but keeps improving each run. This is most like which AI concept?",opts:["A) The output layer","B) Backpropagation — learning from mistakes","C) The activation function","D) Adding more neurons"],c:1,fb:"✅ Right! Every mistake adjusts the weights. This backward correction is called Backpropagation!"},
+  {q:"🏰 What do the HIDDEN LAYERS in a neural network do?",opts:["A) Give the final answer","B) Receive raw input data","C) Process signals and detect patterns","D) Store training history"],c:2,fb:"✅ Hidden layers are the 'middle of the adventure' — they detect patterns the AI learns, like 'this looks dangerous'!"},
+  {q:"👸 After all the processing, one node gives the final answer. Which layer does this?",opts:["A) Input Layer","B) Hidden Layer 1","C) Hidden Layer 2","D) Output Layer"],c:3,fb:"✅ The OUTPUT LAYER delivers the final decision after all hidden layers have done their work: Jump? Run? Stop?"}
+];
+let cq=0,sc=0,ans=false;
+function initQ(){cq=0;sc=0;ans=false;rQ();}
+function rQ(){
+  const q=qs[cq];
+  document.getElementById('qArea').innerHTML=`
+  <div class="box" style="border-color:#334;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;">
+      <span style="font-family:'Press Start 2P',monospace;font-size:7px;color:#667;">Q ${cq+1} / ${qs.length}</span>
+      <span class="sboard">★ ${sc} / ${qs.length}</span>
+    </div>
+    <div class="qq">${q.q}</div>
+    <div class="qopts">${q.opts.map((o,i)=>`<div class="qopt" id="qo${i}" onclick="ansQ(${i})">${o}</div>`).join('')}</div>
+    <div class="qfb" id="qfb"></div>
+    <div class="qnav">${cq<qs.length-1?`<button class="btn b" id="qnxt" onclick="nxtQ()" style="display:none">NEXT →</button>`:`<button class="btn g" id="qnxt" onclick="showFinal()" style="display:none">🏆 RESULTS!</button>`}</div>
+  </div>`;
+  ans=false;
+}
+function ansQ(i){
+  if(ans)return;ans=true;
+  const q=qs[cq];
+  document.querySelectorAll('.qopt').forEach((el,j)=>{if(j===q.c)el.classList.add('c');else if(j===i&&j!==q.c)el.classList.add('w');});
+  if(i===q.c)sc++;
+  const fb=document.getElementById('qfb');
+  fb.className='qfb show '+(i===q.c?'good':'bad');
+  fb.innerHTML=(i===q.c?'':' ❌ Not quite! ')+q.fb;
+  document.getElementById('qnxt').style.display='inline-block';
+}
+function nxtQ(){cq++;rQ();}
+function showFinal(){
+  const pct=Math.round(sc/qs.length*100);
+  let g,e,m;
+  if(pct===100){g="PERFECT!";e="🏆";m="You beat Bowser AND got all the coins! You're a Neural Network Master!";}
+  else if(pct>=80){g="GREAT JOB!";e="⭐";m="You collected most of the stars! You really get how neural networks work!";}
+  else if(pct>=60){g="GOOD TRY!";e="🍄";m="You made it past World 3! Review the hidden layers section and try again!";}
+  else{g="KEEP TRAINING!";e="🎮";m="Every expert was a beginner once. Go back through the first 3 tabs!";}
+  document.getElementById('qArea').innerHTML=`
+  <div class="box" style="text-align:center;">
+    <div style="font-size:56px;margin-bottom:10px;">${e}</div>
+    <div style="font-family:'Press Start 2P',monospace;font-size:15px;color:var(--yellow);margin-bottom:7px;">${g}</div>
+    <div style="font-family:'Press Start 2P',monospace;font-size:22px;color:#fff;margin-bottom:14px;">${sc} / ${qs.length}</div>
+    <div style="font-size:14px;color:#ccd;line-height:1.75;max-width:480px;margin:0 auto 18px;">${m}</div>
+    <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="initQ()">🔄 TRY AGAIN</button>
+      <button class="btn b" onclick="showScene(0)">📖 REVIEW</button>
+    </div>
+  </div>`;
+}
+</script>
+</body>
+</html>

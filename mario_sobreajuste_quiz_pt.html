@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800&display=swap');
+:root{--red:#e52521;--blue:#2463d1;--yellow:#fbd000;--green:#43b047;--orange:#f97c1e;--purple:#9b5de5;--bg:#0d0d1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:#eee;min-height:100vh;padding:14px;}
+.wrap{max-width:820px;margin:0 auto;}
+.hdr{text-align:center;padding:22px 12px 16px;border-bottom:4px solid var(--yellow);margin-bottom:22px;}
+.hdr h1{font-family:'Press Start 2P',monospace;font-size:clamp(10px,2.3vw,16px);color:var(--yellow);text-shadow:3px 3px 0 var(--red);line-height:2;margin-bottom:8px;}
+.hdr p{font-size:14px;color:#aac;max-width:560px;margin:0 auto;}
+.concepts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
+@media(max-width:560px){.concepts{grid-template-columns:1fr;}}
+.ccard{border-radius:10px;padding:16px;position:relative;overflow:hidden;border:3px solid;}
+.ccard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.ccard.over{background:linear-gradient(135deg,#2a0a0a,#1a0808);border-color:#c0392b;}
+.ccard.over::before{background:linear-gradient(90deg,var(--red),var(--orange));}
+.ccard.gen{background:linear-gradient(135deg,#0a1a2a,#081420);border-color:var(--green);}
+.ccard.gen::before{background:linear-gradient(90deg,var(--blue),var(--green));}
+.ctag{font-family:'Press Start 2P',monospace;font-size:7px;margin-bottom:10px;}
+.ccard.over .ctag{color:var(--red);}
+.ccard.gen .ctag{color:var(--green);}
+.ccard .emoji{font-size:36px;margin-bottom:8px;display:block;}
+.ccard h3{font-size:14px;font-weight:800;color:#fff;margin-bottom:7px;}
+.ccard p{font-size:13px;color:#bbc;line-height:1.75;}
+.ccard strong{color:var(--yellow);}
+.ccard em{color:#7ef;font-style:normal;}
+.vs{display:flex;align-items:center;gap:10px;margin:6px 0 18px;}
+.vs hr{flex:1;border:none;border-top:2px dashed #2a2a4a;}
+.vs span{font-family:'Press Start 2P',monospace;font-size:9px;color:#667;white-space:nowrap;}
+.stat-compare{background:#0a0a18;border:2px solid #2a2a4a;border-radius:8px;padding:14px;margin-bottom:18px;}
+.sc-title{font-family:'Press Start 2P',monospace;font-size:7px;color:#667;margin-bottom:12px;text-align:center;}
+.sc-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.sc-label{font-size:12px;color:#99a;min-width:120px;}
+.sc-bar{flex:1;height:14px;background:#1a1a2a;border-radius:6px;overflow:hidden;border:1px solid #333;}
+.sc-fill{height:100%;border-radius:5px;transition:width 1.2s ease;}
+.sc-pct{font-family:'Press Start 2P',monospace;font-size:8px;min-width:44px;text-align:right;}
+.bar-good{background:linear-gradient(90deg,var(--blue),var(--green));}
+.bar-bad{background:linear-gradient(90deg,var(--orange),var(--red));}
+.sc-section{margin-bottom:8px;}
+.sc-section-label{font-family:'Press Start 2P',monospace;font-size:7px;margin-bottom:6px;padding:4px 8px;border-radius:4px;display:inline-block;}
+.over-lbl{background:#2a0a0a;color:var(--red);}
+.gen-lbl{background:#0a2a10;color:var(--green);}
+.quiz-wrap{background:linear-gradient(135deg,#12122a,#0e0e20);border:3px solid var(--blue);border-radius:10px;padding:20px;position:relative;overflow:hidden;}
+.quiz-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green));}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.qcount{font-family:'Press Start 2P',monospace;font-size:7px;color:#556;}
+.qscore{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--yellow);background:#111;border:2px solid #333;padding:6px 12px;border-radius:6px;}
+.qtopic{display:inline-block;font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 8px;border-radius:3px;margin-bottom:10px;}
+.qtopic.ov{background:#2a0808;color:var(--red);}
+.qtopic.gn{background:#082a10;color:var(--green);}
+.qtopic.mx{background:#1a1008;color:var(--orange);}
+.qq{font-size:15px;font-weight:800;color:#ddf;line-height:1.7;margin-bottom:16px;}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:460px){.qopts{grid-template-columns:1fr;}}
+.qopt{padding:13px 14px;background:#16162e;border:2px solid #2a2a4a;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.5;transition:all .2s;text-align:left;}
+.qopt:hover:not(.locked){border-color:var(--yellow);background:#22224a;transform:translateY(-1px);}
+.qopt.locked{cursor:default;}
+.qopt.c{background:#082a12;border-color:var(--green);color:#7ef87e;}
+.qopt.w{background:#2a0808;border-color:var(--red);color:#f8807e;}
+.fb{margin-top:14px;padding:13px 16px;border-radius:8px;font-size:13px;line-height:1.8;display:none;border:2px solid;}
+.fb.show{display:block;}
+.fb.good{background:#082a12;border-color:var(--green);}
+.fb.bad{background:#2a0808;border-color:var(--red);}
+.fb strong{color:var(--yellow);}
+.qnav{margin-top:16px;display:flex;gap:10px;align-items:center;}
+.btn{font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;border-bottom-width:5px;padding:10px 18px;cursor:pointer;transition:all .1s;border-radius:4px;border-style:solid;}
+.btn:active{border-bottom-width:3px;transform:translateY(2px);}
+.btn.r{background:var(--red);border-color:#8a0000;}
+.btn.r:hover{background:#ff3a36;}
+.btn.b{background:var(--blue);border-color:#0a2a8a;}
+.btn.b:hover{background:#3a7af0;}
+.btn.g{background:var(--green);border-color:#1a5000;}
+.btn.g:hover{background:#55c055;}
+.btn.p{background:var(--purple);border-color:#5a1a9a;}
+.pdots{display:flex;gap:7px;margin-bottom:18px;justify-content:center;}
+.pdot{width:12px;height:12px;border-radius:50%;background:#1e1e3a;border:2px solid #333;transition:all .3s;}
+.pdot.done-c{background:var(--green);border-color:#1a5000;}
+.pdot.done-w{background:var(--red);border-color:#8a0000;}
+.pdot.cur{background:var(--yellow);border-color:var(--orange);box-shadow:0 0 8px var(--yellow);}
+.final{text-align:center;padding:10px 0;}
+.final .trophy{font-size:64px;margin-bottom:12px;}
+.final .grade{font-family:'Press Start 2P',monospace;font-size:15px;color:var(--yellow);margin-bottom:8px;}
+.final .points{font-family:'Press Start 2P',monospace;font-size:24px;color:#fff;margin-bottom:16px;}
+.final .msg{font-size:14px;color:#ccd;line-height:1.8;max-width:500px;margin:0 auto 20px;}
+.final .summary{display:flex;flex-direction:column;gap:7px;margin-bottom:20px;text-align:left;}
+.frow{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:6px;font-size:13px;line-height:1.6;}
+.frow.fc{background:#082a12;border:1px solid #1a5a20;color:#9ef89e;}
+.frow.fw{background:#2a0808;border:1px solid #5a1010;color:#f89e9e;}
+.frow span{flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <h1>🍄 MUNDO 2: SOBREAJUSTE<br>&amp; GENERALIZAÇÃO 🌍</h1>
+  <p>Conceitos novos com analogias do Mario — depois prove que entendeu com 5 perguntas!</p>
+</div>
+
+<!-- Cartões de Conceito -->
+<div class="concepts">
+  <div class="ccard over">
+    <div class="ctag">⚠️ ZONA DE PERIGO</div>
+    <span class="emoji">😵</span>
+    <h3>Sobreajuste</h3>
+    <p>Mario <strong>decorou a posição exata de cada inimigo</strong> no Mundo 1-1 até o último pixel. Ele acerta 100% nessa fase!<br><br>
+    Mas quando carrega o Mundo 1-2, <em>morre imediatamente</em> — porque ele só memorizou, não aprendeu de verdade como jogar.<br><br>
+    Isso é sobreajuste: a IA <strong>decora os dados de treino</strong> mas falha em qualquer coisa nova.</p>
+  </div>
+  <div class="ccard gen">
+    <div class="ctag">✅ O OBJETIVO</div>
+    <span class="emoji">🧠</span>
+    <h3>Generalização</h3>
+    <p>Mario aprende <strong>regras gerais que funcionam em qualquer lugar</strong>: "pula sobre qualquer coisa que se move em minha direção," "pega itens brilhantes," "evita espinhos."<br><br>
+    Ele nunca viu o Mundo 4-3 antes — mas suas regras ainda funcionam! Consegue lidar com fases completamente novas.<br><br>
+    Isso é generalização: a IA <strong>aprende padrões</strong> que funcionam com dados que nunca viu antes.</p>
+  </div>
+</div>
+
+<!-- Visualização de comparação -->
+<div class="stat-compare" id="statViz">
+  <div class="sc-title">📊 O PROBLEMA EM NÚMEROS — clique para animar</div>
+  <div class="sc-section">
+    <span class="sc-section-label over-lbl">😵 MARIO SOBREAJUSTADO (decoreba)</span>
+    <div class="sc-row">
+      <div class="sc-label">🎮 Fases de Treino</div>
+      <div class="sc-bar"><div class="sc-fill bar-good" id="ot" style="width:0%"></div></div>
+      <div class="sc-pct" style="color:var(--green)" id="otp">0%</div>
+    </div>
+    <div class="sc-row">
+      <div class="sc-label">🌍 Fases Novas (teste)</div>
+      <div class="sc-bar"><div class="sc-fill bar-bad" id="on" style="width:0%"></div></div>
+      <div class="sc-pct" style="color:var(--red)" id="onp">0%</div>
+    </div>
+  </div>
+  <div class="sc-section">
+    <span class="sc-section-label gen-lbl">🧠 MARIO GENERALIZADO (aprende padrões)</span>
+    <div class="sc-row">
+      <div class="sc-label">🎮 Fases de Treino</div>
+      <div class="sc-bar"><div class="sc-fill bar-good" id="gt" style="width:0%"></div></div>
+      <div class="sc-pct" style="color:var(--green)" id="gtp">0%</div>
+    </div>
+    <div class="sc-row">
+      <div class="sc-label">🌍 Fases Novas (teste)</div>
+      <div class="sc-bar"><div class="sc-fill bar-good" id="gn" style="width:0%"></div></div>
+      <div class="sc-pct" style="color:var(--green)" id="gnp">0%</div>
+    </div>
+  </div>
+</div>
+
+<div class="vs">
+  <hr><span>⭐ AGORA TESTE SEU CONHECIMENTO ⭐</span><hr>
+</div>
+
+<!-- Pontos de progresso -->
+<div class="pdots" id="dots"></div>
+
+<!-- Área do Quiz -->
+<div class="quiz-wrap" id="qz"></div>
+
+</div>
+<script>
+let statsAnimated=false;
+document.getElementById('statViz').addEventListener('click',()=>{
+  if(statsAnimated)return; statsAnimated=true;
+  const bars=[
+    {id:'ot',pct:99,pid:'otp',col:'var(--green)',d:0},
+    {id:'on',pct:23,pid:'onp',col:'var(--red)',d:200},
+    {id:'gt',pct:88,pid:'gtp',col:'var(--green)',d:500},
+    {id:'gn',pct:85,pid:'gnp',col:'var(--green)',d:700},
+  ];
+  bars.forEach(b=>{
+    setTimeout(()=>{
+      document.getElementById(b.id).style.width=b.pct+'%';
+      document.getElementById(b.pid).textContent=b.pct+'%';
+      document.getElementById(b.pid).style.color=b.col;
+    },b.d);
+  });
+  document.querySelector('.sc-title').textContent='📊 VEJA A DIFERENÇA — treino vs fases novas!';
+});
+
+const qs=[
+  {
+    topic:'ov', topicLabel:'SOBREAJUSTE',
+    q:"🎮 Mario treina no Mundo 1-1 por meses. Acerta 100% toda vez. Aí joga o Mundo 2-1 pela primeira vez e perde todas as vidas imediatamente. O que mais provavelmente aconteceu com o seu \"cérebro de IA\"?",
+    opts:[
+      "A) Treinou de menos — precisa praticar mais no Mundo 1-1",
+      "B) Teve sobreajuste — decorou o Mundo 1-1 exatamente em vez de aprender habilidades gerais",
+      "C) A rede tinha neurônios de menos para lembrar a fase",
+      "D) Generalizou demais e esqueceu os padrões"
+    ],
+    c:1,
+    fb:"<strong>Sobreajuste!</strong> A IA do Mario memorizou as posições EXATAS dos inimigos no Mundo 1-1 — como decorar as respostas de uma prova específica. Acertou tudo no familiar mas falou completamente em algo novo. Um Mario bem treinado teria aprendido regras gerais como 'pula sobre coisas que se movem em minha direção', que funcionam em QUALQUER fase."
+  },
+  {
+    topic:'gn', topicLabel:'GENERALIZAÇÃO',
+    q:"🌍 Qual destes descreve uma IA que aprendeu a GENERALIZAR bem — como um Mario que aguenta qualquer fase nova?",
+    opts:[
+      "A) 99% de precisão no treino, 31% em fases novas",
+      "B) 72% de precisão no treino, 70% em fases novas",
+      "C) 100% no treino, 100% em fases novas (impossível na prática!)",
+      "D) 50% nos dois — não aprendeu nada ainda"
+    ],
+    c:1,
+    fb:"<strong>Opção B!</strong> Uma IA bem generalizada tem <em>precisão parecida tanto no treino quanto em dados novos</em>. A pequena diferença (72% vs 70%) é totalmente normal — significa que a IA aprendeu padrões reais, não decorou exemplos específicos. A opção A é a marca do sobreajuste: ótimo no familiar, péssimo no novo. A opção C parece incrível mas quase nunca é real."
+  },
+  {
+    topic:'mx', topicLabel:'TREINO vs TESTE',
+    q:"🏋️ Um treinador de IA divide as fases do Mario em dois grupos: fases que a IA pode PRATICAR, e um conjunto secreto de fases que ela NUNCA vê durante o treino. Como esse conjunto secreto se chama e por que existe?",
+    opts:[
+      "A) Conjunto de validação — para acelerar o treino",
+      "B) Conjunto de teste — para verificar se a IA realmente generalizou ou só memorizou",
+      "C) Conjunto de backup — caso os dados de treino se corrompam",
+      "D) Conjunto de sobreajuste — para ensinar a IA o que NÃO fazer"
+    ],
+    c:1,
+    fb:"<strong>O conjunto de teste!</strong> Manter fases secretas que a IA nunca treinou é como a gente pega o sobreajuste. Se Mario acerta 99% nas fases praticadas mas só 30% nas fases secretas, SABEMOS que ele decorou — não aprendeu. É como um professor usar uma prova com questões que o aluno nunca viu antes. Sem conjunto de teste, você não consegue saber se sua IA é inteligente ou só está 'colando'!"
+  },
+  {
+    topic:'ov', topicLabel:'IDENTIFICAR SOBREAJUSTE',
+    q:"🔍 Você está treinando uma IA do Mario. Após 1000 rodadas de treino os resultados são: Precisão no treino: 98% | Precisão no teste: 41%. O que isso indica e o que fazer?",
+    opts:[
+      "A) Ótima notícia! 98% é incrível — lança a IA imediatamente",
+      "B) As fases de teste são difíceis demais — substituir por fases mais fáceis",
+      "C) Sobreajuste clássico — a IA decorou os dados de treino. Precisa corrigir",
+      "D) A IA precisa de mais neurônios — a rede é pequena demais"
+    ],
+    c:2,
+    fb:"<strong>Sobreajuste clássico!</strong> A diferença enorme entre treino (98%) e teste (41%) é o sinal vermelho. A IA basicamente 'colou' — decorou os exemplos de treino em vez de aprender padrões. A solução NÃO é adicionar mais neurônios (isso geralmente piora). Em vez disso: use mais dados de treino variados, experimente a técnica <strong>Dropout</strong> (desligar neurônios aleatoriamente durante o treino — como fazer o Mario praticar vendado às vezes!), ou pare o treino mais cedo antes de ele memorizar demais."
+  },
+  {
+    topic:'mx', topicLabel:'CORRIGIR SOBREAJUSTE',
+    q:"🔧 Qual estratégia é MAIS parecida com a técnica real chamada \"Dropout\" — usada para prevenir sobreajuste em redes neurais?",
+    opts:[
+      "A) Mario repete a MESMA fase 10.000 vezes até ficar perfeito",
+      "B) Durante a prática, Mario perde aleatoriamente alguns dos seus ajudantes a cada rodada, forçando-o a descobrir estratégias diferentes",
+      "C) Mario recebe as respostas das fases de teste antes do exame",
+      "D) O treinador remove todas as fases difíceis do conjunto de prática"
+    ],
+    c:1,
+    fb:"<strong>Opção B — isso é o Dropout!</strong> Em redes neurais reais, o Dropout <em>desliga aleatoriamente</em> uma porcentagem dos neurônios a cada passagem de treino. Isso impede a rede de depender de um único caminho específico ou de decorar padrões exatos. É como o Mario treinar sem o Yoshi em algumas rodadas, sem a flor de fogo em outras — ele é forçado a desenvolver várias estratégias que funcionam em situações diferentes. O resultado é uma IA mais <strong>robusta e generalizável</strong>!"
+  }
+];
+
+let cq=0,sc=0,wrong=[],answered=false,results=[];
+
+function buildDots(){
+  const d=document.getElementById('dots');
+  d.innerHTML=qs.map((q,i)=>`<div class="pdot${i===0?' cur':''}" id="dot${i}"></div>`).join('');
+}
+
+function updDots(){
+  qs.forEach((_,i)=>{
+    const el=document.getElementById('dot'+i);
+    el.className='pdot';
+    if(i<cq){el.classList.add(results[i]?'done-c':'done-w');}
+    else if(i===cq){el.classList.add('cur');}
+  });
+}
+
+function render(){
+  updDots();
+  const q=qs[cq];
+  const tClass=q.topic==='ov'?'ov':q.topic==='gn'?'gn':'mx';
+  document.getElementById('qz').innerHTML=`
+    <div class="qmeta">
+      <span class="qcount">PERGUNTA ${cq+1} / ${qs.length}</span>
+      <span class="qscore">★ ${sc} / ${qs.length}</span>
+    </div>
+    <span class="qtopic ${tClass}">${q.topicLabel}</span>
+    <div class="qq">${q.q}</div>
+    <div class="qopts">${q.opts.map((o,i)=>`<div class="qopt" id="qo${i}" onclick="pick(${i})">${o}</div>`).join('')}</div>
+    <div class="fb" id="fb"></div>
+    <div class="qnav">
+      ${cq<qs.length-1
+        ?`<button class="btn b" id="nxt" onclick="next()" style="display:none">PRÓXIMA PERGUNTA →</button>`
+        :`<button class="btn g" id="nxt" onclick="showFinal()" style="display:none">🏆 VER RESULTADO!</button>`
+      }
+    </div>`;
+  answered=false;
+}
+
+function pick(i){
+  if(answered)return; answered=true;
+  const q=qs[cq];
+  const correct=i===q.c;
+  if(correct)sc++;
+  results[cq]=correct;
+  document.querySelectorAll('.qopt').forEach((el,j)=>{
+    el.classList.add('locked');
+    if(j===q.c)el.classList.add('c');
+    else if(j===i&&!correct)el.classList.add('w');
+  });
+  const fb=document.getElementById('fb');
+  fb.className='fb show '+(correct?'good':'bad');
+  fb.innerHTML=(correct?'✅ Correto! ':'❌ Não foi dessa vez — ')+q.fb;
+  document.getElementById('nxt').style.display='inline-block';
+}
+
+function next(){cq++;render();}
+
+function showFinal(){
+  updDots();
+  const pct=Math.round(sc/qs.length*100);
+  let g,e,m;
+  if(pct===100){g="VITÓRIA PERFEITA!";e="🏆";m="Você entendeu sobreajuste vs generalização de verdade! Já pode treinar IAs reais.";}
+  else if(pct>=80){g="NÍVEL EXPERT!";e="⭐";m="Acertou as ideias principais. Revise as respostas erradas abaixo e você terá tudo na ponta da língua!";}
+  else if(pct>=60){g="FASE CONCLUÍDA!";e="🍄";m="Começo sólido! Releia o cartão de Sobreajuste acima e preste atenção na diferença entre treino e teste.";}
+  else{g="GAME OVER — TENTE DE NOVO?";e="👾";m="Não se preocupe — até engenheiros de ML acham isso difícil no começo. Releia os cartões de conceito com calma e tente novamente!";}
+
+  document.getElementById('qz').innerHTML=`
+    <div class="final">
+      <div class="trophy">${e}</div>
+      <div class="grade">${g}</div>
+      <div class="points">${sc} / ${qs.length} corretas</div>
+      <div class="msg">${m}</div>
+      <div class="summary">
+        ${qs.map((q,i)=>`<div class="frow ${results[i]?'fc':'fw'}">
+          <span>${results[i]?'✅':'❌'}</span>
+          <div><strong>${q.topicLabel}:</strong> ${q.q.replace(/^[^ ]+ /,'').substring(0,80)}...</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn r" onclick="restart()">🔄 TENTAR DE NOVO</button>
+        <button class="btn p" onclick="window.open('rede_neural_mario_pt.html','_blank')">📖 REVISAR BÁSICOS</button>
+      </div>
+    </div>`;
+}
+
+function restart(){
+  cq=0;sc=0;results=[];answered=false;
+  statsAnimated=false;
+  document.getElementById('ot').style.width='0%';document.getElementById('otp').textContent='0%';
+  document.getElementById('on').style.width='0%';document.getElementById('onp').textContent='0%';
+  document.getElementById('gt').style.width='0%';document.getElementById('gtp').textContent='0%';
+  document.getElementById('gn').style.width='0%';document.getElementById('gnp').textContent='0%';
+  document.querySelector('.sc-title').textContent='📊 O PROBLEMA EM NÚMEROS — clique para animar';
+  buildDots();render();
+}
+
+buildDots();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mario's AI Course ★ Learn Neural Networks</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800&display=swap');
+:root{--red:#e52521;--blue:#2463d1;--yellow:#fbd000;--green:#43b047;--orange:#f97c1e;--bg:#0d0d1a;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:#eee;min-height:100vh;padding:16px;}
+.wrap{max-width:860px;margin:0 auto;}
+
+/* Hero */
+.hero{text-align:center;padding:28px 16px 20px;border-bottom:4px solid var(--yellow);margin-bottom:28px;}
+.hero h1{font-family:'Press Start 2P',monospace;font-size:clamp(11px,3vw,20px);color:var(--yellow);text-shadow:3px 3px 0 var(--red);line-height:2;margin-bottom:12px;}
+.tagline{font-size:15px;color:#aac;max-width:560px;margin:0 auto 10px;line-height:1.7;}
+.badge{display:inline-block;font-family:'Press Start 2P',monospace;font-size:7px;background:#1a1a3a;border:2px solid #333;color:#667;padding:6px 12px;border-radius:20px;margin-top:8px;}
+
+/* Section headers */
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.section-header hr{flex:1;border:none;border-top:2px dashed #2a2a4a;}
+.section-title{font-family:'Press Start 2P',monospace;font-size:9px;padding:6px 14px;border-radius:4px;white-space:nowrap;}
+.en-title{background:#0a2050;color:var(--blue);border:2px solid var(--blue);}
+.pt-title{background:#1a1500;color:var(--yellow);border:2px solid var(--yellow);}
+
+/* Card grid */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:32px;}
+
+/* Individual card */
+.card{background:linear-gradient(135deg,#1e1e3a,#16213e);border:3px solid var(--blue);border-radius:10px;padding:18px;position:relative;overflow:hidden;cursor:pointer;text-decoration:none;color:inherit;display:block;transition:transform .15s,box-shadow .15s;}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(36,99,209,.4);}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green));}
+
+/* World badge */
+.world-badge{font-family:'Press Start 2P',monospace;font-size:7px;display:inline-block;padding:3px 8px;border-radius:3px;margin-bottom:10px;}
+.wb-blue{background:#0a2050;color:var(--blue);}
+.wb-green{background:#082a10;color:var(--green);}
+.wb-red{background:#2a0808;color:var(--red);}
+.wb-yellow{background:#1a1500;color:var(--yellow);}
+.wb-pt{background:#2a1a00;color:var(--orange);}
+
+.card-emoji{font-size:36px;display:block;margin-bottom:10px;}
+.card h2{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow);margin-bottom:8px;line-height:1.7;}
+.card p{font-size:13px;color:#aac;line-height:1.75;}
+.card strong{color:var(--yellow);}
+
+.card-tags{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;}
+.tag{font-family:'Press Start 2P',monospace;font-size:6px;padding:3px 7px;border-radius:3px;background:#111128;border:1px solid #333;color:#667;}
+
+.card-cta{margin-top:14px;font-family:'Press Start 2P',monospace;font-size:8px;background:var(--red);color:#fff;border:3px solid #8a0000;border-bottom-width:5px;padding:9px 16px;border-radius:4px;display:inline-block;transition:all .1s;}
+.card:hover .card-cta{background:#ff3a36;border-bottom-width:3px;transform:translateY(2px);}
+.card-cta.g{background:var(--green);border-color:#1a5000;}
+.card:hover .card-cta.g{background:#55c055;}
+
+/* Footer */
+footer{text-align:center;padding:20px 0 8px;border-top:2px dashed #1e1e3a;margin-top:8px;}
+footer p{font-family:'Press Start 2P',monospace;font-size:7px;color:#445;line-height:2.2;}
+
+@media(max-width:400px){.cards{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>🍄 MARIO'S AI COURSE<br>★ LEARN NEURAL NETWORKS ★</h1>
+  <p class="tagline">5 interactive lessons teaching how AI brains work — using Mario Bros analogies, pixel art, and quizzes. Perfect for curious kids and adults!</p>
+  <span class="badge">🎮 A DAD + SON PROJECT · MADE WITH CLAUDE AI</span>
+</header>
+
+<!-- ENGLISH -->
+<div class="section-header">
+  <hr><span class="section-title en-title">🌎 ENGLISH WORLDS</span><hr>
+</div>
+
+<div class="cards">
+
+  <a class="card" href="mario_neural_network.html">
+    <span class="world-badge wb-blue">WORLD 1-1</span>
+    <span class="card-emoji">🧠</span>
+    <h2>NEURAL NETWORKS<br>MARIO EDITION</h2>
+    <p>What is a neuron? How does a network learn? <strong>4 interactive tabs</strong> — Neuron, Network, Training, and a Quiz!</p>
+    <div class="card-tags">
+      <span class="tag">4 TABS</span>
+      <span class="tag">INTERACTIVE</span>
+      <span class="tag">BEGINNER</span>
+    </div>
+    <span class="card-cta">▶ START LESSON</span>
+  </a>
+
+  <a class="card" href="mario_neurons_deep.html">
+    <span class="world-badge wb-green">WORLD 1-2</span>
+    <span class="card-emoji">🔬</span>
+    <h2>NEURONS:<br>DEEP DIVE</h2>
+    <p>Real brain vs AI brain. How do weights change? Do two neurons with the same weight do the same thing? <strong>3 deep-dive tabs!</strong></p>
+    <div class="card-tags">
+      <span class="tag">3 TABS</span>
+      <span class="tag">ADVANCED</span>
+    </div>
+    <span class="card-cta">▶ START LESSON</span>
+  </a>
+
+  <a class="card" href="mario_overfitting_quiz.html">
+    <span class="world-badge wb-red">WORLD 2-1</span>
+    <span class="card-emoji">📊</span>
+    <h2>OVERFITTING VS<br>GENERALIZATION</h2>
+    <p>When an AI memorizes instead of learning — with concept cards and a <strong>5-question quiz</strong> to test what you know!</p>
+    <div class="card-tags">
+      <span class="tag">CONCEPT CARDS</span>
+      <span class="tag">QUIZ</span>
+    </div>
+    <span class="card-cta">▶ START LESSON</span>
+  </a>
+
+</div>
+
+<!-- PORTUGUESE -->
+<div class="section-header">
+  <hr><span class="section-title pt-title">🇧🇷 MUNDOS EM PORTUGUÊS</span><hr>
+</div>
+
+<div class="cards">
+
+  <a class="card" href="rede_neural_mario_pt.html">
+    <span class="world-badge wb-yellow">MUNDO 1-1</span>
+    <span class="card-emoji">🧠</span>
+    <h2>REDES NEURAIS<br>EDIÇÃO MARIO</h2>
+    <p>O que é um neurônio? Como uma rede aprende? <strong>4 abas interativas</strong> — Neurônio, Rede, Treino e Quiz!</p>
+    <div class="card-tags">
+      <span class="tag">4 ABAS</span>
+      <span class="tag">INTERATIVO</span>
+      <span class="tag">INICIANTE</span>
+    </div>
+    <span class="card-cta g">▶ COMEÇAR AULA</span>
+  </a>
+
+  <a class="card" href="mario_sobreajuste_quiz_pt.html">
+    <span class="world-badge wb-pt">MUNDO 2-1</span>
+    <span class="card-emoji">📊</span>
+    <h2>SOBREAJUSTE VS<br>GENERALIZAÇÃO</h2>
+    <p>Quando uma IA memoriza em vez de aprender — cartões de conceito e <strong>5 perguntas</strong> para testar o que você sabe!</p>
+    <div class="card-tags">
+      <span class="tag">CARTÕES</span>
+      <span class="tag">QUIZ</span>
+    </div>
+    <span class="card-cta g">▶ COMEÇAR AULA</span>
+  </a>
+
+</div>
+
+<footer>
+  <p>★ VIDALC2 · 2026 · MADE WITH ♥ FOR MARIO ★</p>
+  <p>POWERED BY CLAUDE AI · GITHUB PAGES · FREE FOREVER</p>
+</footer>
+
+</div>
+</body>
+</html>

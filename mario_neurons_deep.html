@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mario Brain: Deep Questions</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800&display=swap');
+:root{--red:#e52521;--blue:#2463d1;--yellow:#fbd000;--green:#43b047;--orange:#f97c1e;--purple:#9b5de5;--teal:#00c9a7;--bg:#0d0d1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:#eee;min-height:100vh;padding:12px;}
+.wrap{max-width:880px;margin:0 auto;}
+
+/* Header */
+.hdr{text-align:center;padding:20px 12px 14px;border-bottom:4px solid var(--yellow);margin-bottom:20px;}
+.hdr h1{font-family:'Press Start 2P',monospace;font-size:clamp(10px,2.2vw,15px);color:var(--yellow);text-shadow:3px 3px 0 var(--red);line-height:2;margin-bottom:8px;}
+.hdr p{font-size:14px;color:#aac;max-width:600px;margin:0 auto;}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+.tab{font-family:'Press Start 2P',monospace;font-size:7px;padding:8px 10px;background:#1e1e3a;border:2px solid #333;color:#888;cursor:pointer;transition:all .15s;border-radius:4px;line-height:1.6;}
+.tab:hover{border-color:var(--yellow);color:var(--yellow);}
+.tab.active{background:var(--yellow);color:#1a1a2e;border-color:var(--yellow);}
+.scene{display:none;}.scene.active{display:block;}
+
+/* Box */
+.box{background:linear-gradient(135deg,#1e1e3a,#16213e);border:3px solid var(--blue);border-radius:8px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;}
+.box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green));}
+.box.green{border-color:var(--green);}
+.box.green::before{background:linear-gradient(90deg,var(--green),var(--teal));}
+.box.orange{border-color:var(--orange);}
+.box.orange::before{background:linear-gradient(90deg,var(--orange),var(--yellow));}
+.box.purple{border-color:var(--purple);}
+.box.purple::before{background:linear-gradient(90deg,var(--purple),var(--blue));}
+.btitle{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--yellow);margin-bottom:10px;}
+.body{font-size:14px;line-height:1.85;color:#ccd;}
+.body strong{color:var(--yellow);}
+.body em{color:#7ef;font-style:normal;}
+
+/* Neuron SVG panels */
+.neuro-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+@media(max-width:600px){.neuro-grid{grid-template-columns:1fr;}}
+.npanel{background:#080816;border:2px solid #2a2a4a;border-radius:8px;padding:12px;text-align:center;}
+.npanel-title{font-family:'Press Start 2P',monospace;font-size:7px;margin-bottom:10px;padding:4px 10px;border-radius:4px;display:inline-block;}
+.bio-title{background:#1a0a2a;color:var(--purple);}
+.ai-title{background:#0a1a2a;color:var(--blue);}
+.npanel svg{width:100%;max-width:340px;display:block;margin:0 auto;}
+
+/* Weight change demo */
+.weight-track{background:#080816;border:2px solid #2a2a4a;border-radius:8px;padding:16px;margin-bottom:14px;}
+.wt-title{font-family:'Press Start 2P',monospace;font-size:7px;color:#667;margin-bottom:14px;text-align:center;}
+.wire-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.wire-label{font-size:13px;color:#99a;min-width:110px;text-align:right;}
+.wire-bar{flex:1;height:28px;background:#111;border-radius:6px;overflow:hidden;border:1px solid #2a2a4a;position:relative;}
+.wire-fill{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;transition:width 1.2s ease, background 1.2s ease;}
+.wire-val{font-family:'Press Start 2P',monospace;font-size:9px;color:#fff;white-space:nowrap;}
+.wire-epoch{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--orange);min-width:60px;}
+
+.epoch-display{text-align:center;margin:10px 0;}
+.epoch-num{font-family:'Press Start 2P',monospace;font-size:22px;color:var(--yellow);}
+.epoch-label{font-family:'Press Start 2P',monospace;font-size:7px;color:#667;margin-top:4px;}
+
+.btn{font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;border-bottom-width:5px;padding:10px 18px;cursor:pointer;transition:all .1s;border-radius:4px;border-style:solid;display:inline-block;}
+.btn:active{border-bottom-width:3px;transform:translateY(2px);}
+.btn.r{background:var(--red);border-color:#8a0000;}
+.btn.g{background:var(--green);border-color:#1a5000;}
+.btn.b{background:var(--blue);border-color:#0a2a8a;}
+.btn.y{background:#c09000;border-color:#705000;color:#fff;}
+.btn:hover{filter:brightness(1.15);}
+
+/* Same weight comparison */
+.twin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:560px){.twin-grid{grid-template-columns:1fr;}}
+.twin-card{background:#080816;border:3px solid;border-radius:8px;padding:14px;}
+.twin-card.a{border-color:var(--blue);}
+.twin-card.b{border-color:var(--orange);}
+.twin-name{font-family:'Press Start 2P',monospace;font-size:8px;margin-bottom:10px;}
+.twin-card.a .twin-name{color:var(--blue);}
+.twin-card.b .twin-name{color:var(--orange);}
+.w-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:16px;font-size:13px;font-weight:800;margin:3px 2px;border:2px solid;}
+.w-pill.hi{background:#1a2a00;border-color:var(--green);color:#9ef87e;}
+.w-pill.lo{background:#1a0a0a;border-color:#5a1010;color:#f87e7e;}
+.w-pill.mid{background:#0a1a2a;border-color:#1a4a8a;color:#7eaaf8;}
+.w-pill.match{background:#2a1a00;border-color:var(--yellow);color:var(--yellow);}
+.w-label{font-family:'Press Start 2P',monospace;font-size:7px;}
+
+.verdict-box{background:#111;border:2px dashed #445;border-radius:8px;padding:14px;margin-top:14px;text-align:center;}
+.verdict-box p{font-size:14px;line-height:1.8;color:#ccd;}
+.verdict-box strong{color:var(--yellow);}
+
+/* Analogy strip */
+.analogy-strip{display:flex;gap:0;align-items:stretch;background:#080816;border:2px solid #2a2a4a;border-radius:8px;overflow:hidden;margin-bottom:14px;}
+@media(max-width:520px){.analogy-strip{flex-direction:column;}}
+.astrip-cell{flex:1;padding:14px;text-align:center;font-size:13px;line-height:1.7;}
+.astrip-cell:not(:last-child){border-right:2px solid #1a1a3a;}
+@media(max-width:520px){.astrip-cell:not(:last-child){border-right:none;border-bottom:2px solid #1a1a3a;}}
+.astrip-emoji{font-size:28px;margin-bottom:6px;display:block;}
+.astrip-label{font-family:'Press Start 2P',monospace;font-size:6px;color:#667;margin-bottom:4px;}
+.astrip-text{color:#bbc;}
+.astrip-text strong{color:var(--yellow);}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:9px;}
+.step{display:flex;gap:12px;align-items:flex-start;background:#111128;border:2px solid #2a2a4a;border-radius:8px;padding:12px;}
+.snum{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--yellow);background:#1a1500;border:2px solid var(--yellow);border-radius:6px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sbody h4{font-size:14px;font-weight:800;color:#eef;margin-bottom:3px;}
+.sbody p{font-size:13px;color:#99a;line-height:1.65;}
+.sbody strong{color:var(--yellow);}
+.sbody em{color:#7ef;font-style:normal;}
+
+/* Frozen tag */
+.frozen{display:inline-block;font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 8px;border-radius:3px;margin-left:6px;}
+.frozen.yes{background:#082a3a;color:var(--teal);}
+.frozen.no{background:#2a1500;color:var(--orange);}
+
+/* Callout */
+.callout{display:flex;gap:12px;align-items:flex-start;background:#0a1428;border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:14px;margin:12px 0;font-size:14px;line-height:1.75;color:#ccd;}
+.callout.warn{background:#1a0800;border-color:var(--orange);}
+.callout.win{background:#081a08;border-color:var(--green);}
+.callout strong{color:var(--yellow);}
+.callout-icon{font-size:22px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <h1>🧠 MARIO'S BRAIN<br>VS THE AI BRAIN 🤖</h1>
+  <p>Real neurons vs artificial ones — and the BIG questions about weights!</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="show(0)">1·BIO vs AI<br>NEURON</div>
+  <div class="tab" onclick="show(1)">2·DO WEIGHTS<br>CHANGE?</div>
+  <div class="tab" onclick="show(2)">3·SAME WEIGHT<br>= SAME?</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 1: BIOLOGICAL vs ARTIFICIAL NEURON
+     ══════════════════════════════════════════ -->
+<div class="scene active" id="s0">
+
+  <div class="box">
+    <div class="btitle">🧠 YOUR BRAIN IS THE ORIGINAL NEURAL NETWORK</div>
+    <div class="body">
+      Before anyone built an AI, nature already had the blueprint. Your brain has <strong>86 billion neurons</strong> — each one is a tiny decision machine. AI scientists looked at them and said: <em>"Let's build something similar in code."</em><br><br>
+      But they're not identical! Let's see what's the same and what's different.
+    </div>
+  </div>
+
+  <!-- Side-by-side SVG diagrams -->
+  <div class="neuro-grid">
+
+    <!-- BIOLOGICAL NEURON -->
+    <div class="npanel">
+      <span class="npanel-title bio-title">🧬 REAL BRAIN NEURON</span>
+      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#9b5de5"/>
+          </marker>
+          <marker id="arrowG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#43b047"/>
+          </marker>
+          <radialGradient id="cellGrad" cx="40%" cy="35%">
+            <stop offset="0%" stop-color="#3a1a5a"/>
+            <stop offset="100%" stop-color="#1a0a2a"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Dendrites (inputs) - wavy lines coming in from left -->
+        <text x="2" y="38" fill="#9b5de5" font-size="9" font-family="Nunito,sans-serif" font-weight="800">DENDRITES</text>
+        <text x="2" y="50" fill="#667" font-size="8" font-family="Nunito,sans-serif">(inputs)</text>
+        <!-- dendrite 1 -->
+        <path d="M8,70 Q30,60 50,80 Q70,95 90,100" stroke="#9b5de5" stroke-width="2.5" fill="none" opacity="0.85"/>
+        <circle cx="8" cy="70" r="5" fill="#9b5de5" opacity="0.7"/>
+        <text x="2" y="67" fill="#aaf" font-size="10">🍄</text>
+        <!-- dendrite 2 -->
+        <path d="M8,110 Q40,105 65,108 Q80,110 90,115" stroke="#9b5de5" stroke-width="2.5" fill="none" opacity="0.85"/>
+        <circle cx="8" cy="110" r="5" fill="#9b5de5" opacity="0.7"/>
+        <text x="2" y="107" fill="#aaf" font-size="10">👾</text>
+        <!-- dendrite 3 -->
+        <path d="M8,150 Q30,145 55,140 Q75,135 90,130" stroke="#9b5de5" stroke-width="2.5" fill="none" opacity="0.85"/>
+        <circle cx="8" cy="150" r="5" fill="#9b5de5" opacity="0.7"/>
+        <text x="2" y="147" fill="#aaf" font-size="10">🌟</text>
+
+        <!-- Synapse labels -->
+        <text x="26" y="87" fill="#9b5de5" font-size="7" font-family="Nunito,sans-serif" font-weight="700" transform="rotate(-12,26,87)">synapse</text>
+        <text x="26" y="120" fill="#9b5de5" font-size="7" font-family="Nunito,sans-serif" font-weight="700">synapse</text>
+        <text x="30" y="149" fill="#9b5de5" font-size="7" font-family="Nunito,sans-serif" font-weight="700" transform="rotate(8,30,149)">synapse</text>
+
+        <!-- Cell body (soma) -->
+        <ellipse cx="138" cy="115" rx="44" ry="42" fill="url(#cellGrad)" stroke="#9b5de5" stroke-width="2.5"/>
+        <text x="138" y="107" text-anchor="middle" font-size="22">🧠</text>
+        <text x="138" y="126" text-anchor="middle" fill="#cc9aff" font-size="8" font-family="Nunito,sans-serif" font-weight="700">SOMA</text>
+        <text x="138" y="138" text-anchor="middle" fill="#8860c0" font-size="7" font-family="Nunito,sans-serif">(cell body)</text>
+
+        <!-- Axon -->
+        <line x1="182" y1="115" x2="248" y2="115" stroke="#43b047" stroke-width="3" marker-end="url(#arrowG)"/>
+        <text x="192" y="108" fill="#43b047" font-size="8" font-family="Nunito,sans-serif" font-weight="700">AXON</text>
+        <text x="188" y="130" fill="#556" font-size="7" font-family="Nunito,sans-serif">(output wire)</text>
+
+        <!-- Output signal -->
+        <circle cx="256" cy="115" r="14" fill="#0a2a0a" stroke="#43b047" stroke-width="2"/>
+        <text x="256" y="120" text-anchor="middle" font-size="14">🦘</text>
+
+        <!-- Bottom labels -->
+        <text x="150" y="195" text-anchor="middle" fill="#445" font-size="8" font-family="Nunito,sans-serif">Signals travel as</text>
+        <text x="150" y="207" text-anchor="middle" fill="#9b5de5" font-size="9" font-family="Nunito,sans-serif" font-weight="800">electrical impulses</text>
+        <text x="150" y="222" text-anchor="middle" fill="#445" font-size="8" font-family="Nunito,sans-serif">Weights live at the</text>
+        <text x="150" y="234" text-anchor="middle" fill="#fbd000" font-size="9" font-family="Nunito,sans-serif" font-weight="800">SYNAPSES</text>
+        <text x="150" y="248" text-anchor="middle" fill="#556" font-size="7" font-family="Nunito,sans-serif">(chemical strength of connection)</text>
+      </svg>
+    </div>
+
+    <!-- ARTIFICIAL NEURON -->
+    <div class="npanel">
+      <span class="npanel-title ai-title">🤖 ARTIFICIAL NEURON</span>
+      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2463d1"/>
+          </marker>
+          <marker id="arrowO" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#43b047"/>
+          </marker>
+          <radialGradient id="aiGrad" cx="40%" cy="35%">
+            <stop offset="0%" stop-color="#1a2a4a"/>
+            <stop offset="100%" stop-color="#0a1020"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Input lines -->
+        <text x="2" y="38" fill="#2463d1" font-size="9" font-family="Nunito,sans-serif" font-weight="800">INPUTS</text>
+        <text x="2" y="50" fill="#667" font-size="8" font-family="Nunito,sans-serif">(x values)</text>
+
+        <line id="al1" x1="14" y1="70" x2="90" y2="95" stroke="#2463d1" stroke-width="2.5" marker-end="url(#arrowA)"/>
+        <text x="4" y="67" fill="#aaf" font-size="10">🍄</text>
+
+        <line id="al2" x1="14" y1="115" x2="90" y2="115" stroke="#2463d1" stroke-width="2.5" marker-end="url(#arrowA)"/>
+        <text x="4" y="112" fill="#aaf" font-size="10">👾</text>
+
+        <line id="al3" x1="14" y1="160" x2="90" y2="135" stroke="#2463d1" stroke-width="2.5" marker-end="url(#arrowA)"/>
+        <text x="4" y="157" fill="#aaf" font-size="10">🌟</text>
+
+        <!-- Weight badges on the lines -->
+        <rect x="30" y="73" width="34" height="14" rx="4" fill="#1a1500" stroke="#f97c1e" stroke-width="1.2"/>
+        <text x="47" y="83" text-anchor="middle" fill="#f97c1e" font-size="8" font-family="'Press Start 2P',monospace">w=1.0</text>
+
+        <rect x="30" y="104" width="34" height="14" rx="4" fill="#1a1500" stroke="#f97c1e" stroke-width="1.2"/>
+        <text x="47" y="114" text-anchor="middle" fill="#f97c1e" font-size="8" font-family="'Press Start 2P',monospace">w=1.5</text>
+
+        <rect x="30" y="134" width="34" height="14" rx="4" fill="#1a1500" stroke="#f97c1e" stroke-width="1.2"/>
+        <text x="47" y="144" text-anchor="middle" fill="#f97c1e" font-size="8" font-family="'Press Start 2P',monospace">w=2.0</text>
+
+        <!-- Neuron circle (sum + activation) -->
+        <circle cx="138" cy="115" r="44" fill="url(#aiGrad)" stroke="#2463d1" stroke-width="2.5"/>
+        <text x="138" y="103" text-anchor="middle" fill="#4488ff" font-size="9" font-family="Nunito,sans-serif" font-weight="700">Σ sum</text>
+        <text x="138" y="118" text-anchor="middle" font-size="18">🍄</text>
+        <text x="138" y="134" text-anchor="middle" fill="#4488ff" font-size="8" font-family="Nunito,sans-serif" font-weight="700">activation</text>
+
+        <!-- Output -->
+        <line x1="182" y1="115" x2="248" y2="115" stroke="#43b047" stroke-width="3" marker-end="url(#arrowO)"/>
+        <text x="192" y="108" fill="#43b047" font-size="8" font-family="Nunito,sans-serif" font-weight="700">OUTPUT</text>
+        <text x="186" y="130" fill="#556" font-size="7" font-family="Nunito,sans-serif">(number 0–1)</text>
+
+        <circle cx="256" cy="115" r="14" fill="#0a2a0a" stroke="#43b047" stroke-width="2"/>
+        <text x="256" y="120" text-anchor="middle" font-size="14">🦘</text>
+
+        <!-- Bottom labels -->
+        <text x="150" y="195" text-anchor="middle" fill="#445" font-size="8" font-family="Nunito,sans-serif">Signals travel as</text>
+        <text x="150" y="207" text-anchor="middle" fill="#2463d1" font-size="9" font-family="Nunito,sans-serif" font-weight="800">numbers (floats)</text>
+        <text x="150" y="222" text-anchor="middle" fill="#445" font-size="8" font-family="Nunito,sans-serif">Weights are</text>
+        <text x="150" y="234" text-anchor="middle" fill="#fbd000" font-size="9" font-family="Nunito,sans-serif" font-weight="800">NUMBERS ON WIRES</text>
+        <text x="150" y="248" text-anchor="middle" fill="#556" font-size="7" font-family="Nunito,sans-serif">(multipliers on each connection)</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Comparison table strips -->
+  <div class="box">
+    <div class="btitle">🔍 WHAT'S THE SAME — WHAT'S DIFFERENT?</div>
+    <div class="analogy-strip">
+      <div class="astrip-cell">
+        <span class="astrip-emoji">📨</span>
+        <div class="astrip-label">INPUT</div>
+        <div class="astrip-text">
+          <strong>Brain:</strong> chemicals arrive at dendrites<br>
+          <strong>AI:</strong> numbers arrive as input values
+        </div>
+      </div>
+      <div class="astrip-cell">
+        <span class="astrip-emoji">⚖️</span>
+        <div class="astrip-label">WEIGHT</div>
+        <div class="astrip-text">
+          <strong>Brain:</strong> synapse strength (chemical)<br>
+          <strong>AI:</strong> a multiplier number on a wire
+        </div>
+      </div>
+      <div class="astrip-cell">
+        <span class="astrip-emoji">🧮</span>
+        <div class="astrip-label">DECISION</div>
+        <div class="astrip-text">
+          <strong>Brain:</strong> soma adds up and fires electrically<br>
+          <strong>AI:</strong> sums weighted inputs, applies function
+        </div>
+      </div>
+      <div class="astrip-cell">
+        <span class="astrip-emoji">📡</span>
+        <div class="astrip-label">OUTPUT</div>
+        <div class="astrip-text">
+          <strong>Brain:</strong> electrical impulse down the axon<br>
+          <strong>AI:</strong> a single number passed forward
+        </div>
+      </div>
+    </div>
+    <div class="callout win">
+      <span class="callout-icon">💡</span>
+      <div>The key insight: AI neurons are a <strong>simplified mathematical copy</strong> of biological ones. The biology is messier, slower, and way more complex — but the core idea (inputs × importance → decision → pass it on) is the same blueprint!</div>
+    </div>
+  </div>
+
+  <div class="box orange">
+    <div class="btitle">🍄 THE MARIO ANALOGY FOR BOTH</div>
+    <div class="body">
+      Think of the brain neuron like <strong>Mario receiving letters from his friends by hand</strong> — Toad runs in with a mushroom, Yoshi runs in with a warning. The <em>synapse</em> is how important each friend's letter feels when it arrives.<br><br>
+      The AI neuron is like <strong>Mario receiving numbers in his inbox</strong> — same idea, but instead of feelings it's pure math: multiply each incoming number by its weight, add them all up, decide whether to pass something along.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 2: DO WEIGHTS CHANGE?
+     ══════════════════════════════════════════ -->
+<div class="scene" id="s1">
+
+  <div class="box">
+    <div class="btitle">🔄 DO WEIGHTS CHANGE — OR ARE THEY FIXED FOREVER?</div>
+    <div class="body">
+      Great question. The answer is: <strong>it depends on whether training is ON or OFF.</strong><br><br>
+      Think of training like Mario actively playing and getting better. Once he's "deployed" (Nintendo ships the game), the cartridge is locked. But you could always re-train a new version!
+    </div>
+  </div>
+
+  <div class="steps" style="margin-bottom:14px;">
+    <div class="step">
+      <div class="snum">1</div>
+      <div class="sbody">
+        <h4>During Training <span class="frozen no">CHANGING 🔄</span></h4>
+        <p>Every time the AI makes a mistake, <strong>backpropagation nudges every weight</strong> a tiny bit — up or down — to make the next guess slightly better. Weights are <em>always moving</em> during training. They're alive!</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="snum">2</div>
+      <div class="sbody">
+        <h4>After Training Stops <span class="frozen yes">FROZEN ❄️</span></h4>
+        <p>Once the AI is trained and "deployed" (like an app you download), <strong>the weights are frozen</strong>. ChatGPT talking to you right now has frozen weights — it's not learning from your conversation. The cartridge is locked.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="snum">3</div>
+      <div class="sbody">
+        <h4>Fine-tuning <span class="frozen no">CHANGING AGAIN 🔄</span></h4>
+        <p>You can <em>unfreeze</em> weights and train more on new data. This is called <strong>fine-tuning</strong> — like Nintendo releasing a patch update. The weights wake up, adjust to new examples, then get frozen again.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive weight evolution demo -->
+  <div class="weight-track" id="wtDemo">
+    <div class="wt-title">📈 WATCH WEIGHTS EVOLVE DURING TRAINING — click to animate</div>
+    <div style="text-align:center;margin-bottom:14px;">
+      <div class="epoch-num" id="epochNum">0</div>
+      <div class="epoch-label">EPOCH (training round)</div>
+    </div>
+
+    <div class="wire-row">
+      <div class="wire-label">🍄 Mushroom wire</div>
+      <div class="wire-bar"><div class="wire-fill" id="wf0" style="width:20%;background:#445;"><span class="wire-val" id="wv0">0.20</span></div></div>
+      <div class="wire-epoch" id="we0">random</div>
+    </div>
+    <div class="wire-row">
+      <div class="wire-label">👾 Goomba wire</div>
+      <div class="wire-bar"><div class="wire-fill" id="wf1" style="width:55%;background:#445;"><span class="wire-val" id="wv1">0.55</span></div></div>
+      <div class="wire-epoch" id="we1">random</div>
+    </div>
+    <div class="wire-row">
+      <div class="wire-label">🌟 Star wire</div>
+      <div class="wire-bar"><div class="wire-fill" id="wf2" style="width:35%;background:#445;"><span class="wire-val" id="wv2">0.35</span></div></div>
+      <div class="wire-epoch" id="we2">random</div>
+    </div>
+    <div class="wire-row">
+      <div class="wire-label">🪙 Coin wire</div>
+      <div class="wire-bar"><div class="wire-fill" id="wf3" style="width:70%;background:#445;"><span class="wire-val" id="wv3">0.70</span></div></div>
+      <div class="wire-epoch" id="we3">random</div>
+    </div>
+
+    <div style="text-align:center;margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn g" onclick="animWeights()" id="wtBtn">▶ START TRAINING</button>
+      <button class="btn y" onclick="resetWeights()">↺ RESET</button>
+    </div>
+    <div id="wtMsg" style="text-align:center;margin-top:10px;font-family:'Press Start 2P',monospace;font-size:7px;color:#667;min-height:18px;line-height:1.8;"></div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-icon">🎮</span>
+    <div>
+      <strong>Mario analogy:</strong> At the start, Mario has random instincts — he might think mushrooms are dangerous and coins are super important. During training, every mistake teaches him: "no, the STAR matters most, the Goomba matters a lot too." By the end, <strong>the weights reflect what actually helps Mario survive</strong> — not random guesses anymore.
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-icon">🧠</span>
+    <div>
+      <strong>And in your brain?</strong> This is exactly what sleep does! While you sleep, your brain <strong>replays the day's experiences and adjusts synapse strengths</strong> — strengthening what mattered, weakening what didn't. Your brain never fully "freezes" — it keeps fine-tuning all your life. That's why you never stop being able to learn new things!
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 3: SAME WEIGHT = SAME NEURON?
+     ══════════════════════════════════════════ -->
+<div class="scene" id="s2">
+
+  <div class="box purple">
+    <div class="btitle">🤯 THE BIG QUESTION: WEIGHT=10 vs WEIGHT=10</div>
+    <div class="body">
+      If Neuron A has a weight of <strong>10</strong> and Neuron B also has a weight of <strong>10</strong>... are they the same? <em>Are they doing the same thing?</em><br><br>
+      The answer is a massive <strong>NO</strong> — and here's why this is one of the most important things to understand about neural networks.
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-bottom:14px;">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>A weight is not a neuron's identity.</strong> A weight is just ONE number on ONE wire going INTO a neuron. Each neuron has MANY wires coming in — each with its own weight. Saying "neuron A has weight 10" is like saying "Mario has a red hat" — it tells you ONE thing, not everything.</div>
+  </div>
+
+  <!-- Side-by-side neuron comparison -->
+  <div class="twin-grid">
+    <div class="twin-card a">
+      <div class="twin-name">🔵 NEURON A — Mario</div>
+      <div style="font-size:12px;color:#99a;margin-bottom:10px;">Incoming connections:</div>
+      <div>
+        <div class="w-pill match"><span class="w-label">🌟 Star</span> w = <strong>10</strong></div>
+        <div class="w-pill lo"><span class="w-label">🍄 Mushroom</span> w = <strong>0.5</strong></div>
+        <div class="w-pill lo"><span class="w-label">👾 Goomba</span> w = <strong>0.2</strong></div>
+        <div class="w-pill lo"><span class="w-label">🪙 Coin</span> w = <strong>0.1</strong></div>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:#0a1a30;border-radius:6px;font-size:13px;line-height:1.7;color:#aab;">
+        This neuron is <strong style="color:var(--yellow)">super sensitive to Stars</strong>. Stars dominate everything. If there's a star → this neuron fires big. Without a star → basically silent. It learned to be a <em>"Star Detector"</em>.
+      </div>
+    </div>
+    <div class="twin-card b">
+      <div class="twin-name">🟠 NEURON B — Luigi</div>
+      <div style="font-size:12px;color:#99a;margin-bottom:10px;">Incoming connections:</div>
+      <div>
+        <div class="w-pill match"><span class="w-label">🍄 Mushroom</span> w = <strong>10</strong></div>
+        <div class="w-pill hi"><span class="w-label">👾 Goomba</span> w = <strong>8.5</strong></div>
+        <div class="w-pill mid"><span class="w-label">🌟 Star</span> w = <strong>3.0</strong></div>
+        <div class="w-pill lo"><span class="w-label">🪙 Coin</span> w = <strong>0.3</strong></div>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:#1a0a00;border-radius:6px;font-size:13px;line-height:1.7;color:#aab;">
+        This neuron responds strongly to <strong style="color:var(--yellow)">Mushrooms AND Goombas together</strong>. It learned to detect: <em>"there's a power-up near danger"</em> — a completely different pattern from Neuron A!
+      </div>
+    </div>
+  </div>
+
+  <div class="verdict-box">
+    <p>Both neurons have <strong>one weight that equals 10</strong> — but they do completely different things. Neuron A is a Star Detector. Neuron B is a Danger+PowerUp Detector. The <strong>full set of weights together</strong> is what defines what a neuron does — not any single weight value.</p>
+  </div>
+
+  <!-- Visual SVG comparison of the two neurons -->
+  <div class="box" style="margin-top:14px;">
+    <div class="btitle">🎨 SEE IT VISUALLY</div>
+    <svg viewBox="0 0 640 200" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:640px;margin:0 auto;">
+      <defs>
+        <radialGradient id="nA" cx="40%" cy="35%"><stop offset="0%" stop-color="#1a2a5a"/><stop offset="100%" stop-color="#080820"/></radialGradient>
+        <radialGradient id="nB" cx="40%" cy="35%"><stop offset="0%" stop-color="#3a1a0a"/><stop offset="100%" stop-color="#1a0808"/></radialGradient>
+      </defs>
+
+      <!-- NEURON A -->
+      <!-- wires in -->
+      <line x1="30" y1="40" x2="200" y2="95" stroke="#fbd000" stroke-width="5" opacity="0.9"/>
+      <text x="65" y="52" fill="#fbd000" font-size="10" font-family="Nunito" font-weight="800">w=10 🌟</text>
+      <line x1="30" y1="80" x2="200" y2="100" stroke="#334" stroke-width="1.5"/>
+      <text x="55" y="78" fill="#556" font-size="9" font-family="Nunito">w=0.5 🍄</text>
+      <line x1="30" y1="115" x2="200" y2="105" stroke="#334" stroke-width="1.5"/>
+      <text x="55" y="114" fill="#556" font-size="9" font-family="Nunito">w=0.2 👾</text>
+      <line x1="30" y1="150" x2="200" y2="110" stroke="#334" stroke-width="1.5"/>
+      <text x="55" y="150" fill="#556" font-size="9" font-family="Nunito">w=0.1 🪙</text>
+      <!-- neuron A body -->
+      <circle cx="220" cy="100" r="36" fill="url(#nA)" stroke="#2463d1" stroke-width="2"/>
+      <text x="220" y="93" text-anchor="middle" font-size="18">🔵</text>
+      <text x="220" y="112" text-anchor="middle" fill="#4488ff" font-size="8" font-family="Nunito" font-weight="700">NEURON A</text>
+      <!-- output wire A -->
+      <line x1="256" y1="100" x2="300" y2="100" stroke="#fbd000" stroke-width="3"/>
+      <text x="270" y="93" fill="#fbd000" font-size="9" font-family="Nunito" font-weight="700">FIRES!</text>
+      <text x="270" y="106" fill="#667" font-size="8" font-family="Nunito">on stars</text>
+
+      <!-- divider -->
+      <line x1="320" y1="10" x2="320" y2="190" stroke="#222" stroke-width="2" stroke-dasharray="6,4"/>
+
+      <!-- NEURON B -->
+      <line x1="340" y1="40" x2="510" y2="95" stroke="#fbd000" stroke-width="5" opacity="0.9"/>
+      <text x="368" y="52" fill="#fbd000" font-size="10" font-family="Nunito" font-weight="800">w=10 🍄</text>
+      <line x1="340" y1="80" x2="510" y2="100" stroke="#f97c1e" stroke-width="4" opacity="0.8"/>
+      <text x="368" y="78" fill="#f97c1e" font-size="10" font-family="Nunito" font-weight="700">w=8.5 👾</text>
+      <line x1="340" y1="115" x2="510" y2="105" stroke="#556" stroke-width="2"/>
+      <text x="360" y="114" fill="#556" font-size="9" font-family="Nunito">w=3.0 🌟</text>
+      <line x1="340" y1="150" x2="510" y2="110" stroke="#334" stroke-width="1.5"/>
+      <text x="360" y="150" fill="#445" font-size="9" font-family="Nunito">w=0.3 🪙</text>
+      <!-- neuron B body -->
+      <circle cx="530" cy="100" r="36" fill="url(#nB)" stroke="#f97c1e" stroke-width="2"/>
+      <text x="530" y="93" text-anchor="middle" font-size="18">🟠</text>
+      <text x="530" y="112" text-anchor="middle" fill="#f97c1e" font-size="8" font-family="Nunito" font-weight="700">NEURON B</text>
+      <!-- output wire B -->
+      <line x1="566" y1="100" x2="610" y2="100" stroke="#f97c1e" stroke-width="3"/>
+      <text x="575" y="93" fill="#f97c1e" font-size="9" font-family="Nunito" font-weight="700">FIRES!</text>
+      <text x="566" y="106" fill="#667" font-size="8" font-family="Nunito">on danger</text>
+    </svg>
+
+    <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;">
+      <div style="background:#0a1228;border:2px solid var(--blue);border-radius:6px;padding:10px;font-size:13px;color:#aab;line-height:1.7;">
+        🔵 <strong style="color:var(--yellow)">Neuron A</strong><br>The Star wire (w=10) is <strong>huge</strong>, everything else is tiny. → It only cares about Stars.
+      </div>
+      <div style="background:#1a0a00;border:2px solid var(--orange);border-radius:6px;padding:10px;font-size:13px;color:#aab;line-height:1.7;">
+        🟠 <strong style="color:var(--yellow)">Neuron B</strong><br>Both Mushroom (w=10) AND Goomba (w=8.5) are big. → It detects danger near power-ups.
+      </div>
+    </div>
+  </div>
+
+  <div class="box green">
+    <div class="btitle">🪙 THE COIN ANALOGY</div>
+    <div class="body">
+      Imagine two Mario characters, both carrying <strong>exactly 10 coins</strong>. One is in World 1-1 just starting out. The other is in the final castle about to fight Bowser.<br><br>
+      Same 10 coins — completely different situation, completely different meaning.<br><br>
+      A weight of 10 is just <strong>one number in one position</strong>. The neuron's full behaviour comes from <em>all of its weights together</em>, plus where it sits in the network, plus what the layers before it send. Two neurons sharing one weight value tells you almost nothing about whether they're the same.
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-icon">⭐</span>
+    <div>
+      <strong>Bottom line for the quiz:</strong> Two neurons with the same weight on one connection are like two people who both weigh 60kg — same one measurement, but one could be a child and one an athlete. You need ALL the weights to understand a neuron, not just one of them.
+    </div>
+  </div>
+
+</div>
+
+</div><!-- wrap -->
+<script>
+// Scene switcher
+const scenes=document.querySelectorAll('.scene'),tabs=document.querySelectorAll('.tab');
+function show(i){scenes.forEach((s,j)=>s.classList.toggle('active',j===i));tabs.forEach((t,j)=>t.classList.toggle('active',j===i));}
+
+// Weight animation — show weights evolving over epochs
+const epochs=[
+  {w:[0.20,0.55,0.35,0.70],msg:"🎲 Random start — AI knows nothing yet",bg:["#445","#445","#445","#445"]},
+  {w:[0.38,0.62,0.28,0.50],msg:"😵 Epoch 1 — Goomba getting more important, star dropping",bg:["#2463d1","#2463d1","#2463d1","#2463d1"]},
+  {w:[0.55,0.80,0.55,0.32],msg:"🤔 Epoch 3 — Goomba and mushroom rising fast!",bg:["#2463d1","#e52521","#2463d1","#445"]},
+  {w:[0.70,1.20,1.40,0.18],msg:"💡 Epoch 5 — Star becoming very important!",bg:["#43b047","#e52521","#f97c1e","#334"]},
+  {w:[0.82,1.50,1.80,0.12],msg:"📈 Epoch 7 — Star and Goomba dominating!",bg:["#43b047","#e52521","#fbd000","#334"]},
+  {w:[0.90,1.55,2.00,0.10],msg:"⭐ Epoch 9 — Almost there! Star weight maxing out",bg:["#43b047","#e52521","#fbd000","#334"]},
+  {w:[0.95,1.58,2.00,0.10],msg:"❄️ Epoch 10 — Training done! Weights are FROZEN now.",bg:["#00c9a7","#00c9a7","#00c9a7","#00c9a7"]},
+];
+const maxW=2.0;
+let animRunning=false,curEpoch=0;
+
+function setWeightDisplay(ep){
+  const d=epochs[ep];
+  d.w.forEach((w,i)=>{
+    const pct=Math.min(100,Math.round(w/maxW*100));
+    document.getElementById('wf'+i).style.width=pct+'%';
+    document.getElementById('wf'+i).style.background=d.bg[i];
+    document.getElementById('wv'+i).textContent=w.toFixed(2);
+    document.getElementById('we'+i).textContent='epoch '+ep;
+  });
+  document.getElementById('epochNum').textContent=ep;
+  document.getElementById('wtMsg').textContent=d.msg;
+}
+
+async function animWeights(){
+  if(animRunning)return;
+  animRunning=true;
+  document.getElementById('wtBtn').textContent='⏳ TRAINING...';
+  for(let i=curEpoch;i<epochs.length;i++){
+    curEpoch=i;
+    setWeightDisplay(i);
+    await new Promise(r=>setTimeout(r,900));
+  }
+  document.getElementById('wtBtn').textContent='✅ DONE — WEIGHTS FROZEN';
+  animRunning=false;
+}
+
+function resetWeights(){
+  animRunning=false;curEpoch=0;
+  setWeightDisplay(0);
+  document.getElementById('wtBtn').textContent='▶ START TRAINING';
+  document.getElementById('epochNum').textContent='0';
+  document.getElementById('we0').textContent='random';
+  document.getElementById('we1').textContent='random';
+  document.getElementById('we2').textContent='random';
+  document.getElementById('we3').textContent='random';
+}
+setWeightDisplay(0);
+</script>
+</body>
+</html>
